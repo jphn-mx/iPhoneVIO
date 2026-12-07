@@ -1,0 +1,50 @@
+name: Build iPhoneVIO (unsigned)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show available schemes
+        run: xcodebuild -list -workspace iPhoneVIO.xcworkspace
+
+      - name: Build for device (no signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace iPhoneVIO.xcworkspace \
+            -scheme iPhoneVIO \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ./dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+            INFOPLIST_KEY_NSCameraUsageDescription="iPhoneVIO uses the camera together with motion sensors to compute visual-inertial odometry." \
+            build 2>&1 | tee build.log
+
+      - name: Package unsigned IPA
+        run: |
+          set -e
+          APP=$(find ./dd/Build/Products -type d -name "iPhoneVIO.app" -path "*Release-iphoneos*" | head -1)
+          echo "Found app: $APP"
+          test -n "$APP"
+          rm -rf Payload iPhoneVIO-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry iPhoneVIO-unsigned.ipa Payload
+          ls -la iPhoneVIO-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphonevio-ipa
+          path: iPhoneVIO-unsigned.ipa
+          retention-days: 30

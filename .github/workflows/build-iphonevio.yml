@@ -50,7 +50,6 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             IPHONEOS_DEPLOYMENT_TARGET=16.0 \
-            INFOPLIST_FILE=iPhoneVIO/Info.plist \
             INFOPLIST_KEY_NSCameraUsageDescription="iPhoneVIO uses the camera together with motion sensors to compute visual-inertial odometry." \
             build 2>&1 | tee build.log
 

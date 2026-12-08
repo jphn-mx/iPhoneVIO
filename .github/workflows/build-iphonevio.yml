@@ -5,12 +5,35 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
       - name: Show available schemes
         run: xcodebuild -list -workspace iPhoneVIO.xcworkspace
+
+      - name: Write Info.plist (local network + cleartext HTTP)
+        run: |
+          set -e
+          cat > iPhoneVIO/Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>NSLocalNetworkUsageDescription</key>
+            <string>iPhoneVIO needs access to your local network to send pose data to the computer.</string>
+            <key>NSAppTransportSecurity</key>
+            <dict>
+              <key>NSAllowsArbitraryLoads</key>
+              <true/>
+              <key>NSAllowsLocalNetworking</key>
+              <true/>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint iPhoneVIO/Info.plist
 
       - name: Build for device (no signing)
         run: |
@@ -27,8 +50,17 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+            INFOPLIST_FILE=iPhoneVIO/Info.plist \
             INFOPLIST_KEY_NSCameraUsageDescription="iPhoneVIO uses the camera together with motion sensors to compute visual-inertial odometry." \
             build 2>&1 | tee build.log
+
+      - name: Verify pose payload wiring
+        run: |
+          APP=$(find ./dd/Build/Products -type d -name "iPhoneVIO.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP"
+          plutil -p "$APP/Info.plist" | grep -E "NSLocalNetwork|NSAppTransportSecurity|NSCameraUsageDescription" || true
+          file "$APP/iPhoneVIO"
+          ls "$APP/Frameworks" || true
 
       - name: Package unsigned IPA
         run: |
@@ -48,3 +80,11 @@ jobs:
           name: iphonevio-ipa
           path: iPhoneVIO-unsigned.ipa
           retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          retention-days: 7

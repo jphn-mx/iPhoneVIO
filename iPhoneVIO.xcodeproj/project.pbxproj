@@ -590,7 +590,8 @@
 				DEVELOPMENT_TEAM = XJJB8XG9CW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "";
+				INFOPLIST_FILE = iPhoneVIO/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "iPhoneVIO uses the camera together with motion sensors to compute visual-inertial odometry.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
@@ -622,7 +623,8 @@
 				DEVELOPMENT_TEAM = XJJB8XG9CW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "";
+				INFOPLIST_FILE = iPhoneVIO/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "iPhoneVIO uses the camera together with motion sensors to compute visual-inertial odometry.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiredDeviceCapabilities = arkit;
